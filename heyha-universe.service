@@ -1,0 +1,21 @@
+[Unit]
+Description=Universe Romance standalone app on port 8000
+After=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=/home/zhangxp1998/heyha-universe/source
+Environment=HEYHA_PACKAGE=/home/zhangxp1998/heyha-universe/package
+Environment=HEYHA_STATE_FILE=/home/zhangxp1998/heyha-universe/state/rooms.json
+Environment=HEYHA_SHIM_ROOT=/home/zhangxp1998/wx-browser-shim
+Environment=HOST=0.0.0.0
+Environment=PORT=8000
+ExecStart=/usr/bin/node /home/zhangxp1998/heyha-universe/source/server.mjs
+Restart=on-failure
+RestartSec=3
+NoNewPrivileges=true
+PrivateTmp=true
+UMask=0077
+
+[Install]
+WantedBy=default.target

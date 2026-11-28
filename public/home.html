@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>宇宙浪漫指南</title>
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(circle at 20% 10%,#453567,#141b31 60%);color:#f6f0ff;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif}main{max-width:760px;margin:auto;padding:68px 22px 90px}.eyebrow{font-size:12px;letter-spacing:.25em;color:#cbbce8}h1{font-size:clamp(34px,7vw,56px);margin:16px 0 14px}p{line-height:1.7;color:#d5cde4}.panel{margin-top:36px;padding:26px;border:1px solid #81739875;border-radius:18px;background:#ffffff12}h2{font-size:22px;margin:0 0 14px}label{display:grid;gap:8px;margin:18px 0;color:#e8deee}input,select{width:100%;padding:13px;border:1px solid #9e8fb1;border-radius:10px;background:#fff;color:#202035;font:inherit}button,a.button{display:inline-block;border:0;border-radius:11px;padding:13px 22px;background:#efd6a6;color:#282132;font:inherit;font-weight:700;cursor:pointer;text-decoration:none}button:hover,a.button:hover{background:#f9e5c1}.error{color:#ffc2b9;min-height:1.5em;margin-top:12px}.small{font-size:13px;color:#c5b9d0}.resume{margin-top:20px}
+</style></head><body><main>
+<div class="eyebrow">A JOURNEY THROUGH LOVE AND TIME</div><h1>宇宙浪漫指南</h1>
+<p>六位使者，一场穿越多元宇宙的浪漫之旅。主持人创建房间，玩家输入房间号并选择角色即可加入。</p>
+<section class="panel"><h2>主持人</h2><p>在这台 VPS 上创建独立房间，使用原商家端的 DM 控制台。</p><button id="create">创建房间并开本</button><div id="create-error" class="error"></div><div id="resume" class="resume" hidden><a class="button" id="resume-link">返回上次房间</a></div></section>
+<section class="panel"><h2>玩家加入</h2><label>六位房间号<input id="room" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="off" placeholder="例如 123456"></label><label>选择角色<select id="role"><option value="1">露比</option><option value="2">莫斯</option><option value="3">林寻</option><option value="4">黎雾</option><option value="5">月</option><option value="6">孤星</option></select></label><button id="join">加入房间</button><div id="join-error" class="error"></div></section>
+<p class="small">房间进度与答题记录保存在本机 VPS；剧情页面与资源来自已部署的小程序包。无需嘿哈账号、激活码或 GoEasy。</p>
+</main><script>
+const $ = id => document.getElementById(id)
+function appUrl(page, params, key, token) {
+  const route = page + '?' + new URLSearchParams(params)
+  const url = new URL('/app', location.href)
+  url.searchParams.set('wxshimPage', route)
+  url.searchParams.set(key, token)
+  return url.href
+}
+let saved = null
+try { saved = JSON.parse(localStorage.getItem('heyha:host') || 'null') } catch {}
+if (saved?.roomId && saved?.hostKey) { $('resume').hidden = false; $('resume-link').href = appUrl('/pages/index/dm',{roomId:saved.roomId,name:'宇宙浪漫指南'},'hostKey',saved.hostKey) }
+async function post(url, body) {
+  const response = await fetch(url,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)})
+  const data = await response.json()
+  if (!response.ok) throw new Error(data.error || '请求失败')
+  return data
+}
+$('create').onclick = async () => {
+  $('create-error').textContent = ''
+  $('create').disabled = true
+  try {
+    const room = await post('/api/rooms',{})
+    localStorage.setItem('heyha:host',JSON.stringify(room))
+    location.href = appUrl('/pages/index/dm',{roomId:room.roomId,name:'宇宙浪漫指南'},'hostKey',room.hostKey)
+  } catch(error) { $('create-error').textContent = error.message; $('create').disabled = false }
+}
+$('join').onclick = async () => {
+  $('join-error').textContent = ''
+  const roomId = $('room').value.trim(), jueseid = $('role').value
+  if (!/^\d{6}$/.test(roomId)) { $('join-error').textContent = '请输入六位房间号'; return }
+  $('join').disabled = true
+  try {
+    const player = await post(`/api/rooms/${roomId}/join`,{jueseid})
+    location.href = appUrl('/pages/index/wanjia',{roomId,jueseid},'playerKey',player.playerKey)
+  } catch(error) { $('join-error').textContent = error.message; $('join').disabled = false }
+}
+</script></body></html>

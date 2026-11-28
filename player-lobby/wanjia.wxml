@@ -1,0 +1,21 @@
+<view class="lobby">
+  <view class="eyebrow">UNIVERSE ROMANCE GUIDE</view>
+  <view class="title">宇宙浪漫指南</view>
+  <view class="card">
+    <view class="role">{{roleName}}</view>
+    <view class="room">房间 {{roomId}}</view>
+    <view class="progress">{{progress}}</view>
+    <view class="status">{{status}}</view>
+  </view>
+  <view class="clues" wx:if="{{clues.length}}">
+    <view class="clues-heading">已收到线索 · 进入宇宙大厅后点「信息词条库」可重看</view>
+    <view class="clue-card" wx:for="{{clues}}" wx:key="key">
+      <view class="clue-label">线索{{item.stage}} · {{item.title}}</view>
+      <view class="clue-sub">{{item.sub}}</view>
+      <view class="clue-content">{{item.content}}</view>
+    </view>
+  </view>
+  <view class="clue" wx:if="{{clue}}">{{clue}}</view>
+  <view class="description">浪漫之星正在衰竭。请等待主持人开启章节，和其他使者一起穿越宇宙。</view>
+  <button class="lobby-button" bindtap="openLobby">查看宇宙大厅</button>
+</view>

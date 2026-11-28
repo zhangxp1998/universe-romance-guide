@@ -1,0 +1,8 @@
+/package/
+/package.next/
+/state/
+/node_modules/
+/wx-browser-shim/
+*.wxapkg
+*.log
+.DS_Store
