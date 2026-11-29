@@ -216,12 +216,6 @@ async function staticFile(res, file, type) {
 
 await fs.access(path.join(packageDir, 'app.json'))
 await fs.access(path.join(shimRoot, 'server.mjs'))
-let appid = process.env.HEYHA_APPID || ''
-if (!appid) {
-  try { appid = JSON.parse(await fs.readFile(path.join(packageDir, '.wxshim-catalog-release.json'), 'utf8')).appid || '' }
-  catch (error) { if (error.code !== 'ENOENT') throw error }
-}
-if (!/^wx[0-9a-f]{16}$/.test(appid)) throw new Error('Set HEYHA_APPID or provide package metadata with an appid')
 try {
   const saved = JSON.parse(await fs.readFile(stateFile, 'utf8'))
   let migrated = false
@@ -235,7 +229,7 @@ try {
   if (migrated) await persist()
 } catch (error) { if (error.code !== 'ENOENT') throw error }
 
-const child = fork(path.join(shimRoot, 'server.mjs'), [packageDir, '--appid', appid, '--host', '127.0.0.1', '--port', '0', '--no-prefetch-subpackage-urls'], {
+const child = fork(path.join(shimRoot, 'server.mjs'), [packageDir, '--host', '127.0.0.1', '--port', '0', '--no-prefetch-subpackage-urls'], {
   cwd: shimRoot, stdio: ['ignore', 'pipe', 'pipe', 'ipc'], execArgv: [],
 })
 for (const stream of [child.stdout, child.stderr]) stream.on('data', data => process.stdout.write('[shim] ' + data))
@@ -255,7 +249,9 @@ function forward(req, res, pathname = req.url, injectBridge = false) {
     const chunks = []
     response.on('data', data => chunks.push(data))
     response.on('end', () => {
-      const html = Buffer.concat(chunks).toString('utf8').replace('<script src="shim/boot.js"></script>', '<script src="/bridge.js"></script>\n  <script src="shim/boot.js"></script>')
+      const html = Buffer.concat(chunks).toString('utf8')
+        .replace(/<title>[\s\S]*?<\/title>/i, '<title>宇宙浪漫指南</title>')
+        .replace('<script src="shim/boot.js"></script>', '<script src="/bridge.js"></script>\n  <script src="shim/boot.js"></script>')
       res.writeHead(response.statusCode, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' })
       res.end(html)
     })

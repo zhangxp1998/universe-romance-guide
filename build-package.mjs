@@ -72,10 +72,7 @@ for (const suffix of ['js', 'json', 'wxml', 'wxss']) {
   await fs.copyFile(path.join(here, `player-lobby/wanjia.${suffix}`), path.join(lobbyDir, `wanjia.${suffix}`))
 }
 
-const catalogTag = path.join(output, '.wxshim-catalog-release.json')
-try {
-  const catalog = JSON.parse(await fs.readFile(catalogTag, 'utf8'))
-  catalog.name = '宇宙浪漫指南'
-  await fs.writeFile(catalogTag, JSON.stringify(catalog))
-} catch {}
+// A display-only package has no need for WeChat catalog identity metadata.
+await fs.rm(path.join(output, '.wxshim-catalog-release.json'), { force: true })
+await fs.rm(path.join(output, 'wxshim-metadata.json'), { force: true })
 console.log(`standalone package: ${output}`)
